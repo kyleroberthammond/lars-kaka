@@ -69,6 +69,16 @@ const Sound = (() => {
     big: () => toot({ dur: 1.9, pitch: t => 78 - 32 * t + 14 * Math.sin(t * 26), wobble: .3, wet: .4, body: 210, gaps: .12 }),
     squeak: () => toot({ dur: .75, pitch: t => 260 + 420 * t * t + 50 * Math.sin(t * 40), wobble: .04, wet: .05, body: 800 }),
     raspberry: () => toot({ dur: 1.1, pitch: t => 34 + 8 * Math.sin(t * 20), wobble: .35, wet: 1, body: 520 }),
+    // A tinkle: soft hiss with lots of tiny drips on top.
+    pee() {
+      const sr = 44100, dur = rnd(1, 1.5), d = noise(dur, t => 2300 + 500 * Math.sin(t * 9), .8, t => Math.min(1, t * 12) * Math.min(1, (1 - t) * 5));
+      for (let k = 0; k < dur * 38; k++) {
+        const s = Math.floor(rnd(0, dur - .06) * sr), f = rnd(700, 1900);
+        let ph = 0;
+        for (let i = 0; i < 1800; i++) { ph += f * (1 + i / 3000) / sr; d[s + i] += .4 * Math.sin(ph * 6.283) * Math.exp(-i / 350); }
+      }
+      return normal(d, .6);
+    },
     burp: () => toot({ dur: .8, pitch: t => 62 + 30 * Math.sin(t * Math.PI), wobble: .2, wet: .15, body: 480, gaps: .08 }),
     plop() {
       const sr = 44100, n = sr * .28, d = new Float32Array(n);

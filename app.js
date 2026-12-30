@@ -34,6 +34,15 @@ const kakaArt = (hat = 0, face = 'happy') => `
   ${FACES[face]}${HATS[hat]}`;
 const kakaSvg = (hat, face) => `<svg viewBox="0 -60 200 250">${kakaArt(hat, face)}</svg>`;
 
+// The kaka's friend, a drop of pee. Wears the same hats.
+const peeSvg = (h = 0) => `<svg viewBox="0 -60 200 250">
+  <path d="M100 6Q170 84 170 122a70 64 0 01-140 0Q30 84 100 6z" fill="#ffe14a" stroke="#d08a00" stroke-width="5"/><path d="M50 128q4 30 32 38" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="78" cy="102" r="18" fill="#fff"/><circle cx="122" cy="102" r="18" fill="#fff"/><circle cx="82" cy="105" r="9" fill="#2b120a"/><circle cx="118" cy="105" r="9" fill="#2b120a"/>
+  <circle cx="56" cy="128" r="8" fill="#ff8a7a"/><circle cx="144" cy="128" r="8" fill="#ff8a7a"/><g transform="translate(0 4)">${FACES.happy}</g>${HATS[h]}</svg>`;
+// Stickers are saved as a hat number for a kaka, or 'p' and a hat number for a pee.
+const isPee = s => String(s)[0] === 'p';
+const stickerArt = s => isPee(s) ? peeSvg(+s.slice(1) % HATS.length) : kakaSvg(s % HATS.length);
+
 let hat = 0, faceTimer;
 function face(f = 'happy', ms = 0) {
   clearTimeout(faceTimer);
@@ -81,10 +90,10 @@ function throwKaka() {
     { transform: at(tx, ty, 700, .5) }
   ], { duration: 800 }).finished.then(() => { Sound.play('plop'); splash(tx + 28, ty + 28); });
 }
-function splash(x, y) {
+function splash(x, y, colour = '#35b8dd') {
   for (let i = 0; i < 8; i++) {
     const dx = (i - 3.5) * 22;
-    fly('<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#35b8dd"/></svg>', 16, [
+    fly('<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="' + colour + '"/></svg>', 16, [
       { transform: at(x, y), easing: 'ease-out' }, { transform: at(x + dx, y - 90 + Math.abs(dx) * .5), easing: 'ease-in' }, { transform: at(x + dx * 1.5, y + 30, 0, .3) }
     ], { duration: 600 });
   }
@@ -117,6 +126,30 @@ function kaka() {
   else { face(pick(['ooh', 'silly', 'happy']), 900); say(pick(LINES)); }
 }
 $('kakaBtn').onclick = kaka;
+
+/* ---------- PEE button ---------- */
+const PEE_LINES = ['Psssss!', 'Tinkle tinkle!', 'Pee pee!', 'Go Lars, go!', 'Hey, that tickles!', 'Yellow rain!', 'Wee!', 'So much pee!'];
+let pees = 0;
+function pee() {
+  pees++;
+  const [x, y] = mid($('peeBtn')), r = $('room').getBoundingClientRect(), k = Math.min(r.width / 400, r.height / 440);
+  const tx = r.left + r.width / 2 + (Math.random() * 80 - 10) * k, ty = r.bottom - 134 * k;
+  const line = `M${x} ${y - 40}Q${x + 20 + Math.random() * 50} ${r.top - 60 + Math.random() * 90} ${tx} ${ty}`;
+  const s = document.createElement('div');
+  s.innerHTML = `<svg width="${innerWidth}" height="${innerHeight}" fill="none" stroke-linecap="round"><path d="${line}" pathLength="100" stroke="#d08a00" stroke-width="16"/><path d="${line}" pathLength="100" stroke="#ffe14a" stroke-width="10"/></svg>`;
+  $('fx').append(s);
+  s.querySelectorAll('path').forEach(p => p.animate(
+    [{ strokeDasharray: '0 100', strokeDashoffset: 0 }, { strokeDasharray: '100 100', strokeDashoffset: 0, offset: .3 }, { strokeDasharray: '100 100', strokeDashoffset: 0, offset: .7 }, { strokeDasharray: '100 100', strokeDashoffset: -100 }],
+    { duration: 1100, fill: 'both' }));
+  setTimeout(() => s.remove(), 1100);
+  for (const ms of [330, 560, 790]) setTimeout(() => splash(tx, ty, '#ffe14a'), ms);
+  $('water').animate([{ fill: '#35b8dd' }, { fill: '#ffe14a', offset: .3 }, { fill: '#ffe14a', offset: .8 }, { fill: '#35b8dd' }], { duration: 4000 });
+  Sound.play('pee');
+  if (pees % 10 === 0) { rain(30, () => peeSvg(Math.floor(Math.random() * HATS.length))); face('ooh', 2200); say('Mega pee!'); return; }
+  if (pees % 4 === 0) Sound.play('toot', .9);
+  face(pick(['ooh', 'silly']), 1100); say(pees % 4 === 0 ? 'Oops, a toot!' : pick(PEE_LINES));
+}
+$('peeBtn').onclick = pee;
 $('kaka').onclick = () => { hat = (hat + 1) % HATS.length; Sound.play('squeak'); face('silly', 900); say('Tee hee, that tickles!'); };
 
 /* ---------- other fun ---------- */
@@ -195,18 +228,23 @@ const PAGE = 9;
 function drawStickers() {
   const n = saved.stickers.length, from = n ? Math.floor((n - 1) / PAGE) * PAGE : 0, left = from + PAGE - n;
   $('count').textContent = n;
-  $('grid').innerHTML = Array.from({ length: PAGE }, (_, i) => from + i < n ? `<div class="got">${kakaSvg(saved.stickers[from + i] % HATS.length)}</div>` : '<div></div>').join('');
+  $('grid').innerHTML = Array.from({ length: PAGE }, (_, i) => from + i < n ? `<div class="got">${stickerArt(saved.stickers[from + i])}</div>` : '<div></div>').join('');
+  const p = saved.stickers.filter(isPee).length;
+  $('tally').textContent = `Kakas: ${n - p}   Pees: ${p}`;
   $('next').textContent = left ? `${left} more to fill the page!` : 'The page is full! Super Lars!';
 }
 $('openStickers').onclick = () => { drawStickers(); show('stickers'); Sound.play('pop'); };
-hold($('done'), 1500, () => {
-  const h = 1 + saved.stickers.length % (HATS.length - 1);
-  saved.stickers.push(h); save(); drawStickers();
-  $('prize').innerHTML = kakaSvg(h);
-  show('party'); Sound.stopSong(); Sound.play('tada'); say('Hooray, Lars! You did a kaka!');
+const didIt = what => () => {
+  const h = 1 + saved.stickers.length % (HATS.length - 1), s = what === 'pee' ? 'p' + h : h;
+  saved.stickers.push(s); save(); drawStickers();
+  $('prize').innerHTML = stickerArt(s); $('did').textContent = `You did a ${what}!`;
+  show('party'); Sound.stopSong(); Sound.play('tada'); say(`Hooray, Lars! You did a ${what}!`);
   const colours = ['#ffc61a', '#14a3a8', '#fff', '#7a3fd0'];
-  rain(50, i => i % 4 ? `<svg viewBox="0 0 20 20"><rect x="4" y="2" width="8" height="14" rx="2" fill="${colours[i % 4]}"/></svg>` : kakaSvg(i % HATS.length));
-}, () => { Sound.play('toot'); say('Ask a grown-up to hold it!'); });
+  rain(50, i => i % 4 ? `<svg viewBox="0 0 20 20"><rect x="4" y="2" width="8" height="14" rx="2" fill="${colours[i % 4]}"/></svg>` : (what === 'pee' ? peeSvg : kakaSvg)(i % HATS.length));
+};
+const askGrownUp = () => { Sound.play('toot'); say('Ask a grown-up to hold it!'); };
+hold($('didKaka'), 1500, didIt('kaka'), askGrownUp);
+hold($('didPee'), 1500, didIt('pee'), askGrownUp);
 
 /* ---------- grown-ups ---------- */
 const drawVoice = () => $('voice').textContent = `Talking: ${saved.voice ? 'on' : 'off'}`;
@@ -219,10 +257,11 @@ $('changePin').onclick = () => { hide(); history.back(); closeDoor('new'); };
 
 /* ---------- PIN door ---------- */
 let mode = 'enter', typed = '', first = '', busy = false;
-const TITLES = { enter: "Who's there?", new: 'New PIN', again: 'Same PIN again' };
+const TITLES = { enter: "Who's there?", old: 'Old PIN first', new: 'New PIN', again: 'Same PIN again' };
 function closeDoor(m) {
   mode = m; typed = ''; busy = false; $('door').classList.remove('open'); $('door').inert = false; $('home').inert = true;
   $('doorTitle').textContent = TITLES[m]; drawDots();
+  $('doorPin').textContent = m === 'enter' ? 'Change PIN' : 'Cancel';
 }
 function openDoor() {
   $('door').classList.add('open'); $('door').inert = true; $('home').inert = false;
@@ -248,6 +287,7 @@ function key(k) {
   busy = true;
   setTimeout(() => {
     if (mode === 'enter') return typed === saved.pin ? (Sound.play('tada'), openDoor()) : wrong('Oops! Try again');
+    if (mode === 'old') return typed === saved.pin ? closeDoor('new') : wrong('Oops! Old PIN again');
     if (mode === 'new') { first = typed; return closeDoor('again'); }
     if (typed !== first) { mode = 'new'; return wrong('Not the same. New PIN'); }
     saved.pin = typed; save(); Sound.play('tada'); openDoor();
@@ -257,6 +297,8 @@ $('keys').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, 'del'].map(k => k === '
 $('keys').onclick = e => { const b = e.target.closest('button'); if (b) key(b.dataset.k); };
 addEventListener('keydown', e => { if ($('door').classList.contains('open') || e.target.closest('button')) return; if (/^\d$/.test(e.key)) key(e.key); if (e.key === 'Backspace') key('del'); });
 hold($('heart'), 5000, () => { saved.pin = START_PIN; save(); closeDoor('enter'); $('doorTitle').textContent = 'PIN is 1234 again'; Sound.play('squeak'); }, () => Sound.play('squeak'));
+// Changing the PIN from the door asks for the old one first.
+$('doorPin').onclick = () => { if (!busy) closeDoor(mode === 'enter' ? 'old' : 'enter'); };
 drawDots(); drawStickers();
 
 /* ---------- keep the screen on while playing ---------- */
