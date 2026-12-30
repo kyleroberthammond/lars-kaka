@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lars Kaka</title>
+<meta name="claude:search" content="A silly toilet-time game for a toddler. A PIN door opens onto a cartoon bathroom with a big KAKA button, toot sounds, bubbles to pop, a toot song and a sticker chart. Bright yellow, teal and pink; a potty training toy.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14a3a8">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="home" inert>
+  <header>
+    <button id="openStickers" class="pill" aria-label="My stickers"><svg viewBox="0 0 48 48"><path d="M24 4l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 19l14-2z" fill="#ffc61a" stroke="#4a2412" stroke-width="3" stroke-linejoin="round"/></svg><b id="count">0</b></button>
+    <button id="lock" class="pill" aria-label="Grown-ups: press and hold"><svg viewBox="0 0 48 48"><path d="M15 22v-7a9 9 0 0118 0v7" fill="none" stroke="#4a2412" stroke-width="5"/><rect x="9" y="21" width="30" height="22" rx="6" fill="#4a2412"/><circle cx="24" cy="32" r="4" fill="#fff"/></svg></button>
+  </header>
+
+  <div id="scene">
+    <p id="say" role="status">Kaka time, Lars!</p>
+    <svg id="room" viewBox="0 0 400 440" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <g fill="#f5b400"><rect x="-900" y="100" width="2200" height="4"/><rect x="-900" y="200" width="2200" height="4"/><rect x="-900" y="300" width="2200" height="4"/></g>
+      <rect x="-900" y="376" width="2200" height="500" fill="#14a3a8"/><rect x="-900" y="368" width="2200" height="14" fill="#fff"/>
+      <g id="paper"><rect x="334" y="196" width="58" height="8" rx="4" fill="#4a2412"/><rect id="sheet" x="342" y="212" width="42" height="46" fill="#fff"/><path d="M342 246h42" stroke="#d9ecf2" stroke-width="3" stroke-dasharray="5 4"/><rect x="338" y="184" width="50" height="38" rx="16" fill="#fff"/><path d="M340 210q24 12 46 0v2a14 10 0 01-14 10h-18a14 10 0 01-14-10z" fill="#d9ecf2"/></g>
+      <g id="duck"><ellipse cx="42" cy="412" rx="36" ry="7" fill="#0d7d82"/><path d="M10 384q8 8 20 4 8-10 22-6 22 4 20 18-4 14-28 14-32 0-34-30z" fill="#ff8a1f"/><circle cx="58" cy="368" r="18" fill="#ff8a1f"/><path d="M73 364l18 5-18 7z" fill="#e8322f"/><circle cx="63" cy="363" r="4" fill="#2b120a"/></g>
+      <ellipse cx="205" cy="420" rx="112" ry="14" fill="#0d7d82"/>
+      <rect x="86" y="84" width="228" height="150" rx="22" fill="#d9ecf2"/><rect x="86" y="84" width="196" height="150" rx="22" fill="#fff"/>
+      <g id="lid"><rect x="92" y="112" width="216" height="200" rx="88" fill="#bfe0ea"/><rect x="104" y="124" width="192" height="180" rx="78" fill="#e9f6fa"/></g>
+      <ellipse cx="200" cy="302" rx="124" ry="40" fill="#fff"/><ellipse cx="200" cy="301" rx="94" ry="25" fill="#0c6f92"/><ellipse cx="200" cy="308" rx="84" ry="17" fill="#35b8dd"/>
+      <clipPath id="bowl"><path d="M-300-400H700V301H294A94 25 0 01106 301H-300z"/></clipPath>
+      <g clip-path="url(#bowl)"><g id="buddy" transform="translate(100 138)"><g id="bob"><g id="kaka"></g></g></g></g>
+      <path d="M76 302A124 40 0 00324 302L322 316Q314 372 262 388L268 418H132L138 388Q86 372 78 316z M106 301A94 25 0 00294 301L324 302A124 40 0 0176 302z" fill="#fff" fill-rule="nonzero"/>
+      <path d="M322 316Q314 372 262 388L268 418H222Q236 380 280 352 306 336 322 316z" fill="#d9ecf2"/>
+    </svg>
+  </div>
+
+  <section id="controls">
+    <button id="kakaBtn"><span>KAKA!</span></button>
+    <nav>
+      <button data-do="toots"><svg viewBox="0 0 48 48"><path d="M6 18h9l12-10v32L15 30H6z" fill="#e8322f"/><path d="M33 16q6 8 0 16M39 10q11 14 0 28" fill="none" stroke="#e8322f" stroke-width="4" stroke-linecap="round"/></svg>Toots</button>
+      <button data-do="bubbles"><svg viewBox="0 0 48 48"><g fill="#bfeaf7" stroke="#1590b8" stroke-width="3"><circle cx="19" cy="28" r="14"/><circle cx="37" cy="13" r="8"/><circle cx="40" cy="36" r="5"/></g><path d="M11 26q1-7 7-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>Bubbles</button>
+      <button data-do="song"><svg viewBox="0 0 48 48"><path d="M17 36V10l23-5v26" fill="none" stroke="#7a3fd0" stroke-width="5"/><circle cx="12" cy="37" r="7" fill="#7a3fd0"/><circle cx="35" cy="32" r="7" fill="#7a3fd0"/></svg>Song</button>
+      <button data-do="flush"><svg viewBox="0 0 48 48"><path d="M24 4q16 20 16 28a16 14 0 01-32 0Q8 24 24 4z" fill="#1590b8"/><path d="M16 31q1 8 8 9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>Flush</button>
+    </nav>
+    <button id="done" class="hold"><i></i><span>I did a kaka!<small>Grown-up: hold for a sticker</small></span></button>
+  </section>
+</main>
+
+<section id="toots" class="sheet" hidden><h2>Toot machine</h2><div id="tootGrid"></div><button class="close">Back</button></section>
+<section id="bubbles" class="sheet" hidden><p>Pop the bubbles!</p><button class="close">Back</button></section>
+<section id="stickers" class="sheet" hidden><h2>Lars's stickers</h2><div id="grid"></div><p id="next"></p><button class="close">Back</button></section>
+<section id="party" class="sheet" hidden><h2>Hooray, Lars!</h2><div id="prize"></div><p>You did a kaka!</p><button class="close">Yay!</button></section>
+<section id="grown" class="sheet" hidden>
+  <h2>Grown-ups</h2>
+  <button id="voice"></button>
+  <button id="changePin">Change PIN</button>
+  <button id="undo">Take back last sticker</button>
+  <button id="relock">Lock the door</button>
+  <p>Keep sits short, about 5 minutes, and let him get up when he wants. Feet on a stool and blowing bubbles help tummies relax. No kaka is fine too.</p>
+  <button class="close">Back</button>
+</section>
+
+<section id="door">
+  <div id="planks">
+    <h1 id="doorTitle">Who's there?</h1>
+    <svg id="heart" viewBox="0 0 220 190" role="img" aria-label="A kaka peeking through a heart in the door"><defs><clipPath id="hc"><path d="M110 178C20 118 8 76 20 46 34 12 84 6 110 46 136 6 186 12 200 46 212 76 200 118 110 178z"/></clipPath></defs><path d="M110 178C20 118 8 76 20 46 34 12 84 6 110 46 136 6 186 12 200 46 212 76 200 118 110 178z" fill="#3a1608" stroke="#0b6f74" stroke-width="12"/><g clip-path="url(#hc)"><g id="peek"></g></g></svg>
+    <div id="dots" aria-hidden="true"></div>
+    <div id="keys"></div>
+  </div>
+</section>
+<div id="fx" aria-hidden="true"></div>
+<script src="sounds.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
